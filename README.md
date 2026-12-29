@@ -2,6 +2,8 @@
 
 Cognify helps you read research papers. It reads every page, writes study notes, and marks the sentence in the paper that each note came from.
 
+![A paper with coloured highlights, and the findings beside it with their page numbers](docs/notes.jpg)
+
 ## What it does
 
 - **Reads the whole paper**, part by part, and shows its progress. You can start reading while it works.
@@ -17,6 +19,26 @@ Cognify helps you read research papers. It reads every page, writes study notes,
 - **Lists the references** with search and Google Scholar links.
 - **Downloads everything** (its notes, your highlights and the chat) as one Markdown file.
 - Works on phones and in light or dark mode.
+
+## Screenshots
+
+**Start page**
+
+![The start page: a stack of papers on a desk, with a label for each highlight colour](docs/home.jpg)
+
+**Chat.** Every answer shows the sentences it is based on.
+
+![A question about the paper and an answer with three quotes](docs/chat.jpg)
+
+**Quiz.** After each answer you see the page it comes from.
+
+![A quiz question with the right answer in green](docs/quiz.jpg)
+
+**Mind map**
+
+![A mind map with the problem, method, results and contributions](docs/map.jpg)
+
+The paper in these pictures was written for this README and its study is invented. The notes, answers and quiz are real output from the app.
 
 ## Start it
 
@@ -51,7 +73,7 @@ The quiz is written from the notes. Cognify mixes the order of the answers itsel
 
 Pages full of numbers cost more tokens, so they are read in smaller pieces.
 
-If the limit is reached or something fails, the parts already read are kept until you close the app.
+When Groq asks for a pause, Cognify waits and goes on by itself. If the daily limit is reached or something fails, the parts already read are kept until you close the app.
 
 | Part | Made with |
 |---|---|
@@ -95,6 +117,7 @@ backend/
   database/db.py          SQLite
 frontend/
   index.html, css/, js/   the reading desk
+docs/                     screenshots
 tests/                    tests with a pretend Groq
 ```
 

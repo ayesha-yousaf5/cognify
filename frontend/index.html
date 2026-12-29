@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='19' height='26' rx='2' fill='%23fff' stroke='%23203a33' stroke-width='2'/%3E%3Crect x='9' y='12' width='19' height='7' fill='%23ffd83d'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..750;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..750;1,400&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/index.css">
   <script>
     document.documentElement.dataset.theme = localStorage.getItem('cognify-theme') ||
@@ -55,11 +55,14 @@
         <p>Cognify reads every page and writes your notes. Each note marks the sentence it came from, so you can check it yourself.</p>
       </div>
       <div class="drop-area">
+        <i class="under-sheet"></i><i class="under-sheet"></i>
         <label class="blank-sheet" id="drop-sheet">
           <input type="file" id="file-input" accept="application/pdf,.pdf">
           <strong>Choose a PDF</strong>
           <span>or drop it here. Up to 20 MB.</span>
+          <svg class="print" viewBox="-4 0 246 262" aria-hidden="true"><path d="M0 23h114"/><path d="M126 23h111"/><path d="M0 37h109"/><path d="M126 37h71"/><rect class="k-finding" x="-3" y="45" width="120" height="14"/><path d="M0 52h113"/><path d="M126 52h114"/><path d="M0 66h106"/><path d="M126 66h108"/><path d="M0 80h114"/><path d="M126 80h112"/><path d="M0 95h111"/><rect class="k-method" x="123" y="88" width="97" height="14"/><path d="M126 95h114"/><path d="M0 109h71"/><path d="M126 109h107"/><path d="M0 123h114"/><path d="M126 123h113"/><rect class="k-limitation" x="-3" y="131" width="109" height="14"/><path d="M0 138h108"/><path d="M126 138h109"/><path d="M0 152h112"/><path d="M126 152h114"/><path d="M0 166h114"/><path d="M126 166h111"/><path d="M0 181h107"/><rect class="k-answer" x="123" y="174" width="120" height="14"/><path d="M126 181h63"/><path d="M0 195h113"/><path d="M126 195h114"/><path d="M0 210h109"/><path d="M126 210h109"/><rect class="k-mine" x="-3" y="217" width="86" height="14"/><path d="M0 224h114"/><path d="M126 224h113"/><path d="M0 238h111"/><path d="M126 238h106"/><path d="M0 253h63"/><path d="M126 253h114"/></svg>
         </label>
+        <svg class="clip" viewBox="0 0 30 74" aria-hidden="true"><path d="M8 24v32a7 7 0 0 0 14 0V15a10 10 0 0 0-20 0v43a13 13 0 0 0 26 0V24"/></svg>
         <ul class="flag-key" aria-label="What the colours mean">
           <li class="k-finding">Finding</li>
           <li class="k-method">Method</li>
@@ -67,6 +70,12 @@
           <li class="k-answer">Answer</li>
           <li class="k-mine">My highlight</li>
         </ul>
+        <p class="sticky" aria-hidden="true">Ask about<br>page 4!</p>
+        <svg class="marker" viewBox="0 0 270 40" aria-hidden="true">
+          <path fill="#ffd83d" d="M0 15l20-5v20L0 25z"/><path fill="#17332b" d="M20 7l26-4v34l-26-4z"/>
+          <rect fill="#ffd83d" x="46" y="2" width="132" height="36" rx="3"/><rect fill="#fff" opacity=".45" x="46" y="7" width="132" height="6"/>
+          <rect fill="#f7faf8" x="78" y="16" width="70" height="13" rx="2"/><rect fill="#17332b" x="178" y="1" width="88" height="38" rx="6"/><rect fill="#fff" opacity=".18" x="184" y="7" width="76" height="5" rx="2"/>
+        </svg>
       </div>
       <details class="paste">
         <summary>Paste text instead</summary>

@@ -122,7 +122,9 @@ class GroqClient:
         person = on_wait is None
         self.people_waiting += person
         try:
-            for attempt in range(1, GROQ_RETRY_ATTEMPTS + 1):
+            attempt = waits = 0
+            while True:
+                attempt += 1
                 record = await self._turn(needed, on_wait)
                 try:
                     response = await self.client.chat.completions.create(
@@ -141,7 +143,13 @@ class GroqClient:
                     status, asked = status_of(e), retry_after(e)
                     bad_json = status == 400 and "json_validate_failed" in str(e)
                     temporary = status is None or status == 429 or status >= 500 or bad_json
-                    if not temporary or attempt == GROQ_RETRY_ATTEMPTS or (asked or 0) > 90:
+                    if status == 429 and asked is not None and asked <= 90 and waits < 8:
+                        # Groq says when to come back (it also limits the words it writes in a minute)
+                        waits += 1
+                        attempt -= 1
+                        await self._wait(asked + 1, on_wait)
+                        continue
+                    if not temporary or attempt >= GROQ_RETRY_ATTEMPTS or (asked or 0) > 90:
                         raise (TooLongError if status == 413 else GroqError)(explain(e)) from e
                     delay = asked if asked is not None else GROQ_RETRY_DELAY * (2 ** (attempt - 1))
                     await self._wait(delay, on_wait)

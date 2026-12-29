@@ -161,7 +161,7 @@ def test_errors_are_shown_and_finished_parts_are_kept():
             paper = c.post("/api/papers/paste", json={"text": TEXT + TEXT}).json()["id"]
             for status, headers, words, calls in (
                 (401, None, "API key", 1), (404, None, "model", 1), (429, None, "Wait a minute", 3),
-                (429, {"retry-after": "1800"}, "30 minutes", 1),
+                (429, {"retry-after": "1800"}, "30 minutes", 1), (429, {"retry-after": "20"}, "Wait a minute", 11),
             ):
                 groq_client.chat, groq_client.client = real_chat, groq_that_fails(status, headers)
                 progress = read(c, paper)
