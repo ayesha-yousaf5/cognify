@@ -1,0 +1,103 @@
+# Cognify
+
+Cognify helps you read research papers. It reads every page, writes study notes, and marks the sentence in the paper that each note came from.
+
+## What it does
+
+- **Reads the whole paper**, part by part, and shows its progress. You can start reading while it works.
+- **Shows where each note comes from.** Findings, methods and limitations each have a colour. The same colour highlights the sentence on the page, with a flag at the edge.
+- **Checks the AI's quotes.** A page number appears only if the quoted sentence is really in the paper.
+- **Explains hard sentences.** Select text on the page and press "Explain this".
+- **Has a chatbot for each paper.** Ask for a summary, an explanation or any detail. It shows the sentences that support its answer, and it works while the paper is still being read.
+- **Answers questions across all your papers** and shows which paper each sentence came from.
+- **Makes a quiz** with five questions, and shows the page behind each answer.
+- **Keeps your own highlights** and the notes you write beside them.
+- **Draws a mind map** that you can save as a picture.
+- **Compares two papers** in a table.
+- **Lists the references** with search and Google Scholar links.
+- **Downloads everything** (its notes, your highlights and the chat) as one Markdown file.
+- Works on phones and in light or dark mode.
+
+## Start it
+
+You need Python 3.10 or newer and a free API key from [console.groq.com](https://console.groq.com).
+
+```bash
+git clone https://github.com/ayesha-yousaf5/cognify.git
+cd cognify
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Put your key after `GROQ_API_KEY=` in the `.env` file. Then run:
+
+```bash
+python run.py
+```
+
+Open http://localhost:8000.
+
+## How it works
+
+1. PyMuPDF reads the text of every page. The reference list is taken out and split up without AI.
+2. The pages are grouped into parts of up to 18,000 characters, so that each part fits in one minute of Groq's free plan.
+3. For each part, the AI writes notes. Each note must include a sentence copied from the paper.
+4. Cognify searches the paper for that sentence, comparing only letters and numbers, so line breaks and hyphens do not matter. If the sentence is found, its page and position are saved. If not, the note is shown without a page number.
+5. One last request turns all the notes into the summary, findings and mind map.
+
+For questions, Cognify picks the passages that fit best with BM25, a keyword ranking method, and sends only those to the AI. For a question about all papers, it ranks the passages of every paper together, and no paper may take more than about half of the space.
+
+The quiz is written from the notes. Cognify mixes the order of the answers itself, because AI models often put the right one first.
+
+Pages full of numbers cost more tokens, so they are read in smaller pieces.
+
+If the limit is reached or something fails, the parts already read are kept until you close the app.
+
+| Part | Made with |
+|---|---|
+| Backend | Python, FastAPI, SQLite |
+| AI | Groq API (Qwen 3.8 27B by default) |
+| PDF | PyMuPDF |
+| Frontend | HTML, CSS and JavaScript, with marked and DOMPurify |
+
+## Tests
+
+The tests use a pretend Groq, so they need no API key:
+
+```bash
+python tests/test_app.py
+```
+
+## Limits
+
+- Groq's free plan allows 8,000 tokens a minute and 100 requests a day (December 2026). A 12-page paper takes about 4 requests and 4 minutes. If you have a paid plan, raise the limits in `.env`.
+- A found sentence shows that the paper says it. It does not prove that the AI understood it correctly. The quiz can be wrong too, so check the page.
+- Scanned papers without text cannot be read. Figures and tables made of pictures are not read either.
+- Paper text is sent to Groq, so do not add confidential papers.
+- There is no login. Run it on your own computer, not on a public server.
+
+## Files
+
+```
+run.py                    starts the app
+backend/
+  main.py                 the web server
+  jobs.py                 reads papers in the background
+  routes/                 papers, analysis, chat, compare and study
+  services/
+    pdf_parser.py         text, page pictures and finding quotes
+    paper_text.py         parts, passages and references
+    analyzer.py           notes on the whole paper
+    chat_engine.py        questions, explanations and comparison
+    groq_client.py        Groq requests, limits and errors
+    quiz.py               the quiz
+    notes_file.py         the notes download
+  database/db.py          SQLite
+frontend/
+  index.html, css/, js/   the reading desk
+tests/                    tests with a pretend Groq
+```
+
+## License
+
+MIT License
