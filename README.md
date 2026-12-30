@@ -1,5 +1,7 @@
 # Cognify
 
+**[Try it live](https://cognify-papers.streamlit.app)** with a sample paper, no key needed (if it is asleep, press the button to wake it and wait a moment)
+
 Cognify helps you read research papers. It reads every page, writes study notes, and marks the sentence in the paper that each note came from.
 
 ![A paper with coloured highlights, and the findings beside it with their page numbers](docs/notes.jpg)
