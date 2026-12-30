@@ -16,12 +16,21 @@ GROQ_REQUESTS_PER_MINUTE = int(os.getenv("GROQ_REQUESTS_PER_MINUTE", "10"))    #
 GROQ_RETRY_ATTEMPTS = 3
 GROQ_RETRY_DELAY = 2  # seconds
 
+# --- Public Website ---
+# On: every visitor gets a private space and reads papers with their own Groq key.
+PUBLIC = os.getenv("PUBLIC", "").lower() in ("1", "true", "yes")
+# Free questions with the website's key, for visitors without a key
+FREE_REQUESTS_PER_DAY = int(os.getenv("FREE_REQUESTS_PER_DAY", "60"))
+FREE_REQUESTS_PER_VISITOR = int(os.getenv("FREE_REQUESTS_PER_VISITOR", "5"))
+MAX_PAPERS = 6 if PUBLIC else None
+MAX_PAGES = 80 if PUBLIC else None
+
 # --- Server Settings ---
-HOST = os.getenv("HOST", "127.0.0.1")
+HOST = os.getenv("HOST", "0.0.0.0" if PUBLIC else "127.0.0.1")
 PORT = int(os.getenv("PORT", "8000"))
 
 # --- File Upload Settings ---
-MAX_FILE_SIZE_MB = 20
+MAX_FILE_SIZE_MB = 10 if PUBLIC else 20
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
 # --- Storage ---

@@ -27,6 +27,7 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 2 2"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
 
@@ -37,6 +38,7 @@
     <div class="topbar-actions">
       <button class="text-button needs-notes" id="compare-open"><svg><use href="#i-compare"/></svg><span>Compare</span></button>
       <a class="text-button needs-notes" id="download-notes" download><svg><use href="#i-download"/></svg><span>Download notes</span></a>
+      <button class="text-button public-only" id="key-open" aria-label="Your Groq key"><svg><use href="#i-key"/></svg><span id="key-label">Add your Groq key</span></button>
       <button class="icon-button" id="theme-toggle" aria-label="Switch between light and dark"><svg><use href="#i-theme"/></svg></button>
     </div>
   </header>
@@ -59,7 +61,7 @@
         <label class="blank-sheet" id="drop-sheet">
           <input type="file" id="file-input" accept="application/pdf,.pdf">
           <strong>Choose a PDF</strong>
-          <span>or drop it here. Up to 20 MB.</span>
+          <span>or drop it here. Up to <b id="max-mb">20</b> MB.</span>
           <svg class="print" viewBox="-4 0 246 262" aria-hidden="true"><path d="M0 23h114"/><path d="M126 23h111"/><path d="M0 37h109"/><path d="M126 37h71"/><rect class="k-finding" x="-3" y="45" width="120" height="14"/><path d="M0 52h113"/><path d="M126 52h114"/><path d="M0 66h106"/><path d="M126 66h108"/><path d="M0 80h114"/><path d="M126 80h112"/><path d="M0 95h111"/><rect class="k-method" x="123" y="88" width="97" height="14"/><path d="M126 95h114"/><path d="M0 109h71"/><path d="M126 109h107"/><path d="M0 123h114"/><path d="M126 123h113"/><rect class="k-limitation" x="-3" y="131" width="109" height="14"/><path d="M0 138h108"/><path d="M126 138h109"/><path d="M0 152h112"/><path d="M126 152h114"/><path d="M0 166h114"/><path d="M126 166h111"/><path d="M0 181h107"/><rect class="k-answer" x="123" y="174" width="120" height="14"/><path d="M126 181h63"/><path d="M0 195h113"/><path d="M126 195h114"/><path d="M0 210h109"/><path d="M126 210h109"/><rect class="k-mine" x="-3" y="217" width="86" height="14"/><path d="M0 224h114"/><path d="M126 224h113"/><path d="M0 238h111"/><path d="M126 238h106"/><path d="M0 253h63"/><path d="M126 253h114"/></svg>
         </label>
         <svg class="clip" viewBox="0 0 30 74" aria-hidden="true"><path d="M8 24v32a7 7 0 0 0 14 0V15a10 10 0 0 0-20 0v43a13 13 0 0 0 26 0V24"/></svg>
@@ -85,7 +87,9 @@
           <button class="main-button">Add this text</button>
         </form>
       </details>
-      <p class="quiet">Papers stay on your computer. Their text is sent to Groq to write the notes, so don't add confidential papers.</p>
+      <p class="public-only try-sample">New here? <button class="link-button" id="open-sample">Open the sample paper</button> to see the notes, chat, quiz and map. Reading your own papers needs a free Groq key.</p>
+      <p class="quiet public-only">Only this browser can open your papers here. They are deleted after 3 hours without use, or earlier when the website restarts, so download your notes. The text is sent to Groq to write the notes, so don't add confidential papers.</p>
+      <p class="quiet own-only">Papers stay on your computer. Their text is sent to Groq to write the notes, so don't add confidential papers.</p>
     </section>
     <section class="all-chat" id="all-chat" aria-labelledby="all-heading">
       <div class="all-top"><h2 id="all-heading">Ask all your papers</h2><p id="all-count"></p></div>
@@ -145,6 +149,16 @@
     <div id="explain-text" class="prose"></div>
   </aside>
 
+  <dialog id="key-dialog" class="compare key-dialog" aria-labelledby="key-heading">
+    <header><h2 id="key-heading">Your Groq key</h2><button class="icon-button" id="key-close" aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <p>Groq runs the AI that reads your papers. Make a free key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> and paste it here.</p>
+    <form id="key-form">
+      <input type="password" id="key-input" autocomplete="off" spellcheck="false" aria-label="Groq key" placeholder="gsk_…" required minlength="20" maxlength="200" pattern="[A-Za-z0-9_\-]+">
+      <button class="main-button">Use this key</button>
+    </form>
+    <p class="quiet">The key stays in this browser tab and is gone when you close it. Cognify sends it to Groq with your requests and never saves it.</p>
+    <button class="link-button" id="key-remove" hidden>Remove my key</button>
+  </dialog>
   <dialog id="compare-dialog" class="compare" aria-labelledby="compare-heading">
     <header><h2 id="compare-heading">Compare with another paper</h2><button class="icon-button" id="compare-close" aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
     <form id="compare-form">
@@ -156,8 +170,8 @@
 
   <div class="messages" id="messages" role="status"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@15/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js" integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
   <script src="js/tools.js"></script>
   <script src="js/reader.js"></script>
   <script src="js/map.js"></script>

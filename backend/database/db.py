@@ -4,14 +4,14 @@ import os
 
 import aiosqlite
 
-from backend.config import DATABASE_PATH
+from backend.visitors import database_path
 
 logger = logging.getLogger(__name__)
 
 
 async def init_db():
     """Create the tables, and add what older databases are missing."""
-    os.makedirs(os.path.dirname(DATABASE_PATH), exist_ok=True)
+    os.makedirs(os.path.dirname(database_path()), exist_ok=True)
     async with get_db() as db:
         await db.execute("""
             CREATE TABLE IF NOT EXISTS papers (
@@ -56,7 +56,7 @@ async def init_db():
 
 def get_db():
     """Return an aiosqlite connection."""
-    return aiosqlite.connect(DATABASE_PATH)
+    return aiosqlite.connect(database_path())
 
 
 async def save_paper(title: str, authors: str, raw_text: str, file_name: str, page_count: int) -> int:

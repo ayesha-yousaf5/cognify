@@ -47,9 +47,62 @@ class App {
     $('compare-form').addEventListener('submit', (e) => { e.preventDefault(); this.compare(); });
 
     this.view('paper');
-    this.loadList();
+    this.start();
+  }
+
+  async start() {
+    try {
+      const session = await api('/api/session');       // on the public website this opens the visitor's private space
+      publicSite = session.public;
+      this.maxMb = session.max_mb;
+      $('max-mb').textContent = session.max_mb;
+      document.body.classList.toggle('public', publicSite);
+      if (publicSite) this.setUpKey();
+    } catch (error) {
+      say(error.message, true);
+      return;
+    }
+    await this.loadList();
     addEventListener('hashchange', () => this.openFromAddress());
     this.openFromAddress();
+  }
+
+  // ---- Public website: the visitor's own Groq key ----
+  setUpKey() {
+    const show = () => {
+      const has = !!groqKey.get();
+      $('key-label').textContent = has ? 'Your Groq key' : 'Add your Groq key';
+      $('key-remove').hidden = !has;
+    };
+    $('key-open').addEventListener('click', () => this.askForKey());
+    $('key-close').addEventListener('click', () => $('key-dialog').close());
+    $('key-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      groqKey.set($('key-input').value.trim());
+      e.target.reset();
+      show();
+      $('key-dialog').close();
+      say('Key added. You can read your own papers now.');
+    });
+    $('key-remove').addEventListener('click', () => { groqKey.set(''); show(); $('key-dialog').close(); say('Key removed'); });
+    $('open-sample').addEventListener('click', () => {
+      const sample = this.papers?.[this.papers.length - 1];
+      if (sample) this.open(sample.id);
+      else say('You deleted the sample paper.', true);
+    });
+    show();
+  }
+
+  askForKey() {
+    $('key-dialog').showModal();
+    $('key-input').focus();
+  }
+
+  /** On the public website, whole papers are read with the visitor's own key. */
+  needsKey() {
+    if (!publicSite || groqKey.get()) return false;
+    this.askForKey();
+    return true;
   }
 
   openFromAddress() {
@@ -147,14 +200,14 @@ class App {
   upload(file) {
     if (!file) return;
     if (!/\.pdf$/i.test(file.name)) { say('Only PDF files can be added.', true); return; }
-    if (file.size > 20 * 1024 * 1024) { say('The file is larger than 20 MB.', true); return; }
+    if (file.size > this.maxMb * 1024 * 1024) { say(`The file is larger than ${this.maxMb} MB.`, true); return; }
     const body = new FormData();
     body.append('file', file);
     this.add('/api/papers/upload', { method: 'POST', body });
   }
 
   async add(path, options, after) {
-    if (this.adding) return;
+    if (this.adding || this.needsKey()) return;
     this.adding = true;
     say('Adding the paper…');
     try {
@@ -223,6 +276,7 @@ class App {
 
   showProgress(p, id) {
     const start = async () => {
+      if (this.needsKey()) return;
       try {
         await api(`/api/analysis/${id}/analyze`, { method: 'POST' });
         this.follow(id);

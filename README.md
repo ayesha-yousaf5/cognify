@@ -59,6 +59,16 @@ python run.py
 
 Open http://localhost:8000.
 
+## Put it online
+
+Set `PUBLIC=1` to run Cognify as a public website. `render.yaml` does this for the free plan of [Render](https://render.com). In public mode:
+
+- Every browser gets its own database and folder, so visitors cannot see each other's papers.
+- Visitors read papers with their own Groq key. It stays in their browser tab and in the server's memory, and is never saved.
+- A sample paper is ready to try without a key.
+- If you set `GROQ_API_KEY`, visitors without a key can ask a few free questions (5 each and 60 a day in total by default).
+- Papers are deleted after 3 hours without use, and when the server restarts.
+
 ## How it works
 
 1. PyMuPDF reads the text of every page. The reference list is taken out and split up without AI.
@@ -88,6 +98,7 @@ The tests use a pretend Groq, so they need no API key:
 
 ```bash
 python tests/test_app.py
+python tests/test_public.py
 ```
 
 ## Limits
@@ -96,7 +107,7 @@ python tests/test_app.py
 - A found sentence shows that the paper says it. It does not prove that the AI understood it correctly. The quiz can be wrong too, so check the page.
 - Scanned papers without text cannot be read. Figures and tables made of pictures are not read either.
 - Paper text is sent to Groq, so do not add confidential papers.
-- There is no login. Run it on your own computer, not on a public server.
+- There is no login. On a public server, always switch on the public mode described below.
 
 ## Files
 
@@ -105,6 +116,8 @@ run.py                    starts the app
 backend/
   main.py                 the web server
   jobs.py                 reads papers in the background
+  visitors.py             private spaces on the public website
+  sample/                 the sample paper
   routes/                 papers, analysis, chat, compare and study
   services/
     pdf_parser.py         text, page pictures and finding quotes

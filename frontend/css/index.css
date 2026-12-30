@@ -143,6 +143,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .paste form { display: grid; gap: 14px; max-width: 620px; margin-top: 16px; justify-items: start; }
 .paste label { display: grid; gap: 4px; width: 100%; font-weight: 550; }
 input[type="text"], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--soft) 70%, transparent); border-radius: 6px; background: var(--raised); font-weight: 400; }
+body:not(.public) .public-only, body.public .own-only { display: none; }
+.try-sample { font-size: 18px; max-width: 56ch; }
+.try-sample .link-button { font-weight: 650; }
+.key-dialog { max-width: 520px; }
+.key-dialog > p { margin-top: 12px; }
+.key-dialog form { margin: 16px 0 4px; }
+.key-dialog .main-button { flex: none; white-space: nowrap; }
+.key-dialog input { width: 100%; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--soft) 70%, transparent); border-radius: 6px; background: var(--raised); color: inherit; font: inherit; }
 .quiet { color: var(--soft); font-size: 15px; max-width: 62ch; }
 
 /* The paper */

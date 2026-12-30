@@ -9,13 +9,14 @@ from urllib.parse import quote
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel
 
-from backend import jobs
-from backend.config import MAX_FILE_SIZE_BYTES, MAX_FILE_SIZE_MB, UPLOADS_PATH
+from backend import config, jobs
+from backend.config import MAX_FILE_SIZE_BYTES, MAX_FILE_SIZE_MB
 from backend.database.db import delete_paper, get_all_papers, get_chat_history, get_highlights, get_paper, save_paper
 from backend.services import chat_engine
 from backend.services.analyzer import load_analysis
 from backend.services.notes_file import make_notes
 from backend.services.pdf_parser import load_pages, read_pdf, render_page, text_to_pdf
+from backend.visitors import uploads_path
 
 router = APIRouter(prefix="/api/papers", tags=["papers"])
 
@@ -39,14 +40,14 @@ async def find_paper(paper_id: int) -> dict:
 
 async def pdf_path(paper: dict) -> str:
     """Where the paper's PDF is. Papers pasted into older versions have none yet, so make it."""
-    path = os.path.join(UPLOADS_PATH, f"{paper['id']}.pdf")
+    path = os.path.join(uploads_path(), f"{paper['id']}.pdf")
     if not os.path.exists(path):
         store(path, await asyncio.to_thread(text_to_pdf, paper["title"], paper["raw_text"] or ""))
     return path
 
 
 def store(path: str, data: bytes):
-    os.makedirs(UPLOADS_PATH, exist_ok=True)
+    os.makedirs(uploads_path(), exist_ok=True)
     with open(path, "wb") as f:
         f.write(data)
 
@@ -56,14 +57,18 @@ async def paper_pages(paper: dict) -> list[dict]:
 
 
 async def add_paper(data: bytes, file_name: str, title: str = "") -> dict:
+    if config.MAX_PAPERS and len(await get_all_papers()) >= config.MAX_PAPERS:
+        raise HTTPException(status_code=400, detail=f"You can have {config.MAX_PAPERS} papers here. Delete one first.")
     try:
         parsed = await asyncio.to_thread(read_pdf, data)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    if config.MAX_PAGES and parsed["page_count"] > config.MAX_PAGES:
+        raise HTTPException(status_code=400, detail=f"This website reads papers of up to {config.MAX_PAGES} pages.")
     title = title or parsed["title"]
     authors = parsed["authors"] if file_name else ""
     paper_id = await save_paper(title, authors, parsed["text"], file_name, parsed["page_count"])
-    store(os.path.join(UPLOADS_PATH, f"{paper_id}.pdf"), data)
+    store(os.path.join(uploads_path(), f"{paper_id}.pdf"), data)
     return {"id": paper_id, "title": title, "authors": authors, "page_count": parsed["page_count"]}
 
 
@@ -160,7 +165,7 @@ async def delete_single_paper(paper_id: int):
     await find_paper(paper_id)
     jobs.stop(paper_id)
     await delete_paper(paper_id)
-    path = os.path.join(UPLOADS_PATH, f"{paper_id}.pdf")
+    path = os.path.join(uploads_path(), f"{paper_id}.pdf")
     if os.path.exists(path):
         os.remove(path)
     return {"message": "Paper deleted"}

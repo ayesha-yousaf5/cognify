@@ -8,21 +8,27 @@ import time
 from backend.database.db import update_paper_analysis
 from backend.services.analyzer import PaperAnalyzer
 from backend.services.groq_client import GroqError
+from backend.visitors import visitor_id
 
 logger = logging.getLogger(__name__)
 analyzer = PaperAnalyzer()
-_jobs: dict[int, dict] = {}
+_jobs: dict[tuple[str, int], dict] = {}
+
+
+def _key(paper_id: int) -> tuple[str, int]:
+    """Visitors have the same paper numbers, so the visitor is part of the key."""
+    return visitor_id(), paper_id
 
 
 def is_running(paper_id: int) -> bool:
-    return _jobs.get(paper_id, {}).get("state") == "running"
+    return _jobs.get(_key(paper_id), {}).get("state") == "running"
 
 
 def start(paper: dict, pages: list[dict]):
     """Start reading. After an error, parts that were already read are kept."""
     if is_running(paper["id"]):
         return
-    job = _jobs.setdefault(paper["id"], {})
+    job = _jobs.setdefault(_key(paper["id"]), {})
     job.update(state="running", error=None, writing=False, wait_until=0)
 
     def on_wait(seconds: float):
@@ -36,7 +42,7 @@ async def _run(paper: dict, pages: list[dict], job: dict):
     try:
         analysis = await analyzer.analyze(paper["title"], pages, job)
         await update_paper_analysis(paper["id"], json.dumps(analysis))
-        _jobs.pop(paper["id"], None)
+        _jobs.pop(_key(paper["id"]), None)
     except GroqError as e:
         job.update(state="failed", error=str(e))
     except Exception:
@@ -45,13 +51,13 @@ async def _run(paper: dict, pages: list[dict], job: dict):
 
 
 def stop(paper_id: int):
-    job = _jobs.pop(paper_id, None)
+    job = _jobs.pop(_key(paper_id), None)
     if job and job.get("task"):
         job["task"].cancel()
 
 
 def progress(paper_id: int) -> dict:
-    job = _jobs.get(paper_id)
+    job = _jobs.get(_key(paper_id))
     if not job:
         return {"state": "idle"}
     return {

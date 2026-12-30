@@ -196,10 +196,10 @@ def test_the_moment_reading_ends_is_not_missed():
 
     async def ends_now(paper_id):
         """The notes are saved, and the job ends, while the paper is being looked up."""
-        jobs._jobs.pop(paper_id, None)
+        jobs._jobs.pop(jobs._key(paper_id), None)
         return {"analysis_json": None}
 
-    jobs._jobs[77] = {"state": "running", "writing": True, "wait_until": 0, "error": None}
+    jobs._jobs[jobs._key(77)] = {"state": "running", "writing": True, "wait_until": 0, "error": None}
     route.find_paper = ends_now
     try:
         assert asyncio.run(route.get_progress(77))["state"] == "running"        # the next look says "done"
@@ -296,8 +296,7 @@ def test_old_database_still_opens():
         db.execute("INSERT INTO papers VALUES (900, 'Old', '', ?, '', 0, '', ?)", (TEXT, json.dumps({"summary": "old"})))
         db.execute("INSERT INTO chats VALUES (1, 900, 'user', 'Old question', '')")
     db.close()
-    from backend.database import db as database
-    new, database.DATABASE_PATH = database.DATABASE_PATH, str(path)
+    new, config.DATABASE_PATH = config.DATABASE_PATH, str(path)
     groq_client.chat = pretend_chat
     try:
         with TestClient(app) as c:
@@ -305,7 +304,7 @@ def test_old_database_still_opens():
             assert c.get("/api/chat/900/history").json()[0]["message"] == "Old question"
             assert len(c.get("/api/papers/900/layout").json()) > 1 and read(c, 900)["state"] == "done"
     finally:
-        database.DATABASE_PATH = new
+        config.DATABASE_PATH = new
 
 
 if __name__ == "__main__":

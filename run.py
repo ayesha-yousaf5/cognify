@@ -10,7 +10,7 @@ import sys
 # Add project root to path
 sys.path.insert(0, os.path.dirname(__file__))
 
-from backend.config import HOST, PORT
+from backend.config import HOST, PORT, PUBLIC
 
 
 def main():
@@ -33,7 +33,7 @@ def main():
         "backend.main:app",
         host=HOST,
         port=PORT,
-        reload=True,
+        reload=not PUBLIC,
         log_level="info",
     )
 

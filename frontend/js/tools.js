@@ -35,14 +35,25 @@ function prose(text) {
   return el;
 }
 
+/** The visitor's own Groq key on the public website. It lives only as long as the tab. */
+const groqKey = {
+  get() { try { return sessionStorage.getItem('groq-key') || ''; } catch { return this.value || ''; } },
+  set(key) {
+    this.value = key;
+    try { if (key) sessionStorage.setItem('groq-key', key); else sessionStorage.removeItem('groq-key'); } catch { /* kept in memory */ }
+  },
+};
+let publicSite = false;
+
 async function api(path, options = {}) {
   const { json, ...rest } = options;
   if (json) Object.assign(rest, { method: rest.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) });
+  if (publicSite && groqKey.get()) rest.headers = { ...rest.headers, 'X-Groq-Key': groqKey.get() };
   let response;
   try {
     response = await fetch(path, rest);
   } catch {
-    throw new Error('Cognify is not running. Start it again with "python run.py".');
+    throw new Error(publicSite ? 'The website did not answer. Check your internet, or try again in a minute.' : 'Cognify is not running. Start it again with "python run.py".');
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : `Something went wrong (${response.status}).`);

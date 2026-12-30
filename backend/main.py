@@ -3,18 +3,22 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend import config
 from backend.database.db import init_db
 from backend.routes.papers import router as papers_router
 from backend.routes.analysis import router as analysis_router
 from backend.routes.chat import router as chat_router
 from backend.routes.compare import router as compare_router
 from backend.routes.study import router as study_router
-from backend.services.groq_client import GroqError
+from backend.services.groq_client import GroqError, free_requests_left
+from backend.visitors import Visitors
 
 app = FastAPI(
     title="Cognify",
-    description="AI Research Paper Explorer"
+    description="AI Research Paper Explorer",
+    openapi_url=None if config.PUBLIC else "/openapi.json",
 )
+app.add_middleware(Visitors)
 
 
 @app.exception_handler(GroqError)
@@ -25,8 +29,9 @@ async def groq_error(request, error: GroqError):
 @app.on_event("startup")
 async def startup_event():
     """Run startup tasks."""
-    await init_db()
-    print("Database initialized.")
+    if not config.PUBLIC:           # on the public website, every visitor has a database
+        await init_db()
+        print("Database initialized.")
     print("Cognify AI Research Paper Explorer is ready.")
 
 # Include Routers
@@ -42,6 +47,14 @@ async def health_check():
     """Basic health check endpoint."""
     return {"status": "ok", "version": "1.0.0"}
 
+@app.get("/api/session")
+async def session():
+    """What the page needs to know. On the public website, this also starts a visitor's private space."""
+    return {
+        "public": config.PUBLIC, "max_mb": config.MAX_FILE_SIZE_MB,
+        "free_left": free_requests_left() if config.PUBLIC else None,
+    }
+
 # Mount Static Files
 frontend_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
 if os.path.exists(frontend_path):
@@ -52,4 +65,4 @@ else:
 if __name__ == "__main__":
     import uvicorn
     from backend.config import HOST, PORT
-    uvicorn.run("backend.main:app", host=HOST, port=PORT, reload=True)
+    uvicorn.run("backend.main:app", host=HOST, port=PORT, reload=not config.PUBLIC)

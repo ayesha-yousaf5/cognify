@@ -5,17 +5,22 @@ import json
 import logging
 import re
 import time
+from collections import Counter, OrderedDict
 
 from groq import APIStatusError, AsyncGroq
 
 from backend.config import (
+    FREE_REQUESTS_PER_DAY,
+    FREE_REQUESTS_PER_VISITOR,
     GROQ_API_KEY,
     GROQ_MODEL,
     GROQ_REQUESTS_PER_MINUTE,
     GROQ_RETRY_ATTEMPTS,
     GROQ_RETRY_DELAY,
     GROQ_TOKENS_PER_MINUTE,
+    PUBLIC,
 )
+from backend.visitors import groq_key, visitor_id
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +55,8 @@ def retry_after(error: Exception) -> float | None:
 def explain(error: Exception) -> str:
     """Turn a Groq error into a short message that says what to do."""
     status = status_of(error)
+    if status == 401 and PUBLIC:
+        return "Groq did not accept your key. Copy it again from console.groq.com and enter it with the key button at the top."
     if status == 401:
         return "Groq did not accept the API key. Check GROQ_API_KEY in your .env file."
     if status == 404:
@@ -88,10 +95,11 @@ class Pacer:
 class GroqClient:
     """Client wrapper for the Groq API."""
 
-    def __init__(self):
-        if not GROQ_API_KEY:
+    def __init__(self, key: str = GROQ_API_KEY):
+        if not key:
             logger.warning("GROQ_API_KEY is not set.")
-        self.client = AsyncGroq(api_key=GROQ_API_KEY or "missing", max_retries=0)
+        self.key = key
+        self.client = AsyncGroq(api_key=key or "missing", max_retries=0)
         self.pacer = Pacer(GROQ_TOKENS_PER_MINUTE, GROQ_REQUESTS_PER_MINUTE)
         self.people_waiting = 0
 
@@ -110,7 +118,11 @@ class GroqClient:
         on_wait(seconds) is called before a wait for the usage limit.
         Requests with on_wait are background reading: they let a person's question go first.
         """
-        if not GROQ_API_KEY:
+        if PUBLIC and self is groq_client:
+            own = client_of_visitor(reading=on_wait is not None)
+            if own is not self:
+                return await own.chat(messages, temperature, max_tokens, as_json, on_wait)
+        if not self.key:
             raise GroqError("GROQ_API_KEY is not set. Add it to your .env file and restart.")
 
         options = dict(self.options)
@@ -194,3 +206,44 @@ class GroqClient:
 
 # Module-level singleton instance
 groq_client = GroqClient()
+
+
+# ---- Public website ----
+NEEDS_KEY = "Add your free Groq key with the key button at the top"
+_clients: OrderedDict[str, GroqClient] = OrderedDict()      # one for each visitor's key, so limits are counted apart
+_free = {"day": "", "used": Counter()}
+
+
+def _used_today() -> Counter:
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    if _free["day"] != day:
+        _free.update(day=day, used=Counter())
+    return _free["used"]
+
+
+def free_requests_left() -> int:
+    """How many questions this visitor can still ask with the website's key."""
+    if not groq_client.key:
+        return 0
+    used = _used_today()
+    return max(0, min(FREE_REQUESTS_PER_VISITOR - used[visitor_id()], FREE_REQUESTS_PER_DAY - used.total()))
+
+
+def client_of_visitor(reading: bool) -> GroqClient:
+    """The visitor's own client, or the website's for a few free questions. Whole papers need an own key."""
+    key = groq_key()
+    if key:
+        if key not in _clients:
+            _clients[key] = GroqClient(key)
+        _clients.move_to_end(key)
+        while len(_clients) > 100:
+            _clients.popitem(last=False)
+        return _clients[key]
+    if reading:
+        raise GroqError(f"{NEEDS_KEY}. Reading a whole paper needs it. You can try the sample paper without a key.")
+    if not groq_client.key:
+        raise GroqError(f"{NEEDS_KEY} to ask your own questions.")
+    if not free_requests_left():
+        raise GroqError(f"{NEEDS_KEY} to ask more. The free questions for today are used up.")
+    _used_today()[visitor_id()] += 1
+    return groq_client

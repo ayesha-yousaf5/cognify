@@ -1,0 +1,660 @@
+{
+ "title": "Do Colour-Coded Highlights Help Students Find Information Again?",
+ "authors": "Sample Author",
+ "raw_text": "Do Colour-Coded Highlights Help Students Find\nInformation Again?\nSample Author\nSample paper written to show how Cognify works. The study and its numbers are invented.\nAbstract\nStudents often highlight papers but struggle to\nfind the marked information later. We tested\nwhether giving each kind of information its\nown colour makes it easier to find again. Sixty\nstudents read the same paper with no\nhighlights, with one colour, or with three\ncolours. Students with three colours found\nanswers in 21 seconds on average, compared\nwith 34 seconds for one colour. Scores on a\nmemory test one week later did not differ\nbetween the groups.\n1. Introduction\nHighlighting is one of the most common study\nhabits, yet reviews rate it as a weak way to\nlearn [1]. One reason may be that all marked\ntext looks the same. A reader who returns to a\npaper sees many yellow lines and must read\neach of them again to know what it says.\nResearch papers have a regular structure. Most\nof them contain a problem, a method, findings\nand limitations. If each of these had its own\ncolour, a reader could go straight to the right\nkind of sentence. We therefore ask two\nquestions. Does colour coding reduce the time\nneeded to find information? Does it also\nimprove memory?\n2. Method\nSixty university students took part, twenty in\neach of three groups. The first group read a\nplain paper. The second group read the same\npaper with key sentences marked in yellow.\nThe third group saw the same sentences\nmarked in three colours, one each for\nmethods, findings and limitations.\nAll students read an eight-page paper about\nsleep for twenty minutes. They then answered\ntwelve questions with the paper in front of\nthem, and we recorded the time needed for\neach answer. One week later, they answered\nten questions from memory. We compared the\ngroups with an analysis of variance.\nThe marked sentences were chosen by two\nteachers who worked separately. They agreed\non 88 percent of the sentences and discussed\nthe remaining ones.\n3. Results\nStudents with three colours needed 21 seconds\nper question on average. Students with one\ncolour needed 34 seconds, and students with\nthe plain paper needed 47 seconds. The gain\nwas largest for questions about limitations,\nwhere three colours cut the search time by\nhalf.\nThe number of correct answers was similar in\nall groups, between 10.1 and 10.6 out of\ntwelve. Colour made students faster, not more\naccurate.\nThe memory test showed no difference\nbetween the groups. Average scores were 5.9,\n6.1 and 6.0 out of ten. This suggests that\nhighlighting helps readers return to a text but\ndoes not help them remember it.\n4. Discussion\nColour coding works like a map. It tells\nreaders where to look, but it does not do the\nlearning for them. Practice tests are known to\nimprove memory [2], so a tool that combines\ncoloured highlights with a short quiz could\nsupport both finding and remembering.\n5. Limitations\nOur study used only one paper, so the results\nmay not hold for longer or more technical\ntexts. All participants came from the same\nuniversity. We did not test students with\ncolour blindness, who may need labels as well\nas colours.\n6. Conclusion\nGiving each kind of information its own colour\nhelped students find it again much faster. It\ndid not improve memory after one week.\n\nFuture \nwork \nshould \ncombine \ncoloured\nhighlights with practice questions and test\nthem over a full semester.\nReferences\n[1] J. Dunlosky, K. A. Rawson, E. J. Marsh, M.\nJ. Nathan, D. T. Willingham. Improving\nstudents' learning with effective learning\ntechniques. Psychological Science in the Public\nInterest, 14(1), 4-58, 2013.\n[2] H. L. Roediger, J. D. Karpicke. Testenhanced learning. Psychological Science,\n17(3), 249-255, 2006.",
+ "page_count": 2,
+ "analysis": {
+  "summary": "This study investigates whether using multiple colors for highlighting text helps students find information more efficiently. The researchers compared three groups of students: those reading plain text, those using single-color highlights, and those using three-color highlights. Results showed that students using three colors found answers significantly faster than the other groups. However, the use of color did not improve the accuracy of the answers or long-term memory retention. The study suggests that while color coding aids in quick retrieval, it does not enhance understanding or recall.",
+  "simple": "Imagine you have a big notebook full of notes. If you highlight everything with the same yellow marker, it looks like one big block of color, making it hard to find a specific fact later. This study looked at whether using different colors for different types of information makes it easier to find things again.\n\nThe results showed that using three colors helped students find answers much faster than using just one color or no colors at all. It is like having a map with different colors for roads, parks, and buildings; you can spot what you need quicker than if everything were the same shade. However, the study found that using colors did not help students remember the information better in the long run.",
+  "findings": [
+   {
+    "text": "Students using three-color highlights found answers in an average of 21 seconds, which was significantly faster than the 34 seconds for single-color and 47 seconds for plain text.",
+    "source": {
+     "page": 1,
+     "quote": "Students with three colours needed 21 seconds per question on average.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.319,
+       "w": 0.3507,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.3351,
+       "w": 0.1976,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "text": "While color coding improved search speed, it did not increase the accuracy of the answers, as correct answer rates were similar across all groups.",
+    "source": {
+     "page": 1,
+     "quote": "Colour made students faster, not more accurate.",
+     "marks": [
+      {
+       "x": 0.5961,
+       "y": 0.4693,
+       "w": 0.2907,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.4853,
+       "w": 0.0675,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "text": "There was no significant difference in memory test scores one week later between the groups that used highlighting and those that did not.",
+    "source": {
+     "page": 1,
+     "quote": "The memory test showed no difference between the groups.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.5073,
+       "w": 0.3509,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.5233,
+       "w": 0.1541,
+       "h": 0.0175
+      }
+     ]
+    }
+   }
+  ],
+  "method": [
+   {
+    "text": "The study recruited three groups of twenty students each to participate in the experiment.",
+    "source": {
+     "page": 1,
+     "quote": "Sixty university students took part, twenty in each of three groups.",
+     "marks": [
+      {
+       "x": 0.1126,
+       "y": 0.706,
+       "w": 0.3508,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.722,
+       "w": 0.167,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "text": "Participants read a paper under one of three conditions: plain text, single-color highlights, or three-color highlights.",
+    "source": {
+     "page": 1,
+     "quote": "Sixty university students took part, twenty in each of three groups.",
+     "marks": [
+      {
+       "x": 0.1126,
+       "y": 0.706,
+       "w": 0.3508,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.722,
+       "w": 0.167,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "text": "Researchers measured the time taken to find specific information and the accuracy of the answers provided.",
+    "source": {
+     "page": 1,
+     "quote": "Students with three colours needed 21 seconds per question on average.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.319,
+       "w": 0.3507,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.3351,
+       "w": 0.1976,
+       "h": 0.0175
+      }
+     ]
+    }
+   }
+  ],
+  "limitations": [
+   {
+    "text": "The study used only one paper and participants from a single university, which limits how well the results can be applied to other contexts.",
+    "source": {
+     "page": 1,
+     "quote": "Our study used only one paper, so the results may not hold for longer or more technical texts.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.7464,
+       "w": 0.3507,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.7624,
+       "w": 0.3508,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.7784,
+       "w": 0.0396,
+       "h": 0.0175
+      }
+     ]
+    }
+   }
+  ],
+  "future_work": "Future research should combine colored highlights with practice questions and evaluate their effectiveness over a full semester to better understand long-term impacts.",
+  "mind_map": {
+   "name": "Colour-Coded Highlights",
+   "children": [
+    {
+     "name": "Problem",
+     "children": [
+      {
+       "name": "Students struggle to locate highlights",
+       "children": []
+      },
+      {
+       "name": "Marked text looks visually identical",
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "Method",
+     "children": [
+      {
+       "name": "Compared plain, single, and multi-color",
+       "children": []
+      },
+      {
+       "name": "Measured speed and accuracy",
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "Results",
+     "children": [
+      {
+       "name": "Three colors sped up search",
+       "children": []
+      },
+      {
+       "name": "No gain in accuracy or memory",
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "Contributions",
+     "children": [
+      {
+       "name": "Color aids retrieval speed",
+       "children": []
+      },
+      {
+       "name": "Highlights do not boost recall",
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  "questions": [
+   "Did the specific colors used affect the speed of finding information?",
+   "How did students decide which color to use for which type of information?",
+   "Would using more than three colors further improve search speed?",
+   "Did the type of paper or subject matter influence the results?"
+  ],
+  "references": [
+   {
+    "text": "[1] J. Dunlosky, K. A. Rawson, E. J. Marsh, M. J. Nathan, D. T. Willingham. Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4-58, 2013. [2] H. L. Roediger, J. D. Karpicke. Testenhanced learning. Psychological Science, 17(3), 249-255, 2006.",
+    "year": "2006"
+   }
+  ],
+  "pages_read": 2,
+  "notes": [
+   {
+    "kind": "problem",
+    "point": "Students struggle to locate previously highlighted information because all marked text appears visually identical.",
+    "source": {
+     "page": 1,
+     "quote": "A reader who returns to a paper sees many yellow lines and must read each of them again to know what it says.",
+     "marks": [
+      {
+       "x": 0.2682,
+       "y": 0.4923,
+       "w": 0.1952,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.5084,
+       "w": 0.3509,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.5244,
+       "w": 0.3054,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "kind": "method",
+    "point": "The study compared three groups of twenty students: one reading a plain paper, one with single-color highlights, and one with three-color highlights.",
+    "source": {
+     "page": 1,
+     "quote": "Sixty university students took part, twenty in each of three groups.",
+     "marks": [
+      {
+       "x": 0.1126,
+       "y": 0.706,
+       "w": 0.3508,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.722,
+       "w": 0.167,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "kind": "finding",
+    "point": "Students using three colors found answers in 21 seconds on average, significantly faster than the 34 seconds for single-color and 47 seconds for plain text.",
+    "source": {
+     "page": 1,
+     "quote": "Students with three colours needed 21 seconds per question on average.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.319,
+       "w": 0.3507,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.3351,
+       "w": 0.1976,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "kind": "finding",
+    "point": "Color coding improved search speed but did not increase accuracy, as correct answer rates remained similar across all groups.",
+    "source": {
+     "page": 1,
+     "quote": "Colour made students faster, not more accurate.",
+     "marks": [
+      {
+       "x": 0.5961,
+       "y": 0.4693,
+       "w": 0.2907,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.4853,
+       "w": 0.0675,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "kind": "finding",
+    "point": "There was no significant difference in memory test scores one week later between the highlighting groups.",
+    "source": {
+     "page": 1,
+     "quote": "The memory test showed no difference between the groups.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.5073,
+       "w": 0.3509,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.5233,
+       "w": 0.1541,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "kind": "limitation",
+    "point": "The study used only one paper and participants from a single university, limiting the generalizability of the results.",
+    "source": {
+     "page": 1,
+     "quote": "Our study used only one paper, so the results may not hold for longer or more technical texts.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.7464,
+       "w": 0.3507,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.7624,
+       "w": 0.3508,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.7784,
+       "w": 0.0396,
+       "h": 0.0175
+      }
+     ]
+    }
+   },
+   {
+    "kind": "future",
+    "point": "Future research should combine colored highlights with practice questions and evaluate them over a full semester.",
+    "source": {
+     "page": 2,
+     "quote": "Future work should combine coloured highlights with practice questions and test them over a full semester.",
+     "marks": [
+      {
+       "x": 0.1126,
+       "y": 0.0626,
+       "w": 0.0487,
+       "h": 0.0175
+      },
+      {
+       "x": 0.183,
+       "y": 0.0626,
+       "w": 0.0378,
+       "h": 0.0175
+      },
+      {
+       "x": 0.2425,
+       "y": 0.0626,
+       "w": 0.0494,
+       "h": 0.0175
+      },
+      {
+       "x": 0.3135,
+       "y": 0.0626,
+       "w": 0.0634,
+       "h": 0.0175
+      },
+      {
+       "x": 0.3986,
+       "y": 0.0626,
+       "w": 0.0649,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.0787,
+       "w": 0.3508,
+       "h": 0.0175
+      },
+      {
+       "x": 0.1126,
+       "y": 0.0947,
+       "w": 0.1931,
+       "h": 0.0175
+      }
+     ]
+    }
+   }
+  ],
+  "version": 2
+ },
+ "quiz": [
+  {
+   "question": "What specific problem does the paper identify regarding traditional highlighting for students?",
+   "options": [
+    "Students spend too much time applying highlights rather than reading the content.",
+    "All marked text appears visually identical, making it hard to locate specific information.",
+    "The physical act of highlighting disrupts the flow of reading comprehension.",
+    "Traditional highlighting causes information to fade from memory within hours."
+   ],
+   "right": 1,
+   "why": "Note 1 states that students struggle because all marked text looks the same. Note 1",
+   "source": {
+    "page": 1,
+    "quote": "A reader who returns to a paper sees many yellow lines and must read each of them again to know what it says.",
+    "marks": [
+     {
+      "x": 0.2682,
+      "y": 0.4923,
+      "w": 0.1952,
+      "h": 0.0175
+     },
+     {
+      "x": 0.1126,
+      "y": 0.5084,
+      "w": 0.3509,
+      "h": 0.0175
+     },
+     {
+      "x": 0.1126,
+      "y": 0.5244,
+      "w": 0.3054,
+      "h": 0.0175
+     }
+    ]
+   }
+  },
+  {
+   "question": "How were the participants in the study divided?",
+   "options": [
+    "Into three groups of twenty students using plain, single-color, or three-color highlights.",
+    "Into two groups of thirty students using only single and multi-color highlights.",
+    "Into three groups of twenty-five students varying by academic major and year.",
+    "Into four groups of fifteen students testing different shades of a single color."
+   ],
+   "right": 0,
+   "why": "Note 2 describes the comparison of three groups of twenty students with different highlighting conditions. Note 2",
+   "source": {
+    "page": 1,
+    "quote": "Sixty university students took part, twenty in each of three groups.",
+    "marks": [
+     {
+      "x": 0.1126,
+      "y": 0.706,
+      "w": 0.3508,
+      "h": 0.0175
+     },
+     {
+      "x": 0.1126,
+      "y": 0.722,
+      "w": 0.167,
+      "h": 0.0175
+     }
+    ]
+   }
+  },
+  {
+   "question": "What was the average time for students using three-color highlights to find answers?",
+   "options": [
+    "47 seconds.",
+    "21 seconds.",
+    "15 seconds.",
+    "34 seconds."
+   ],
+   "right": 1,
+   "why": "Note 3 explicitly states that three-color users found answers in 21 seconds on average. Note 3",
+   "source": {
+    "page": 1,
+    "quote": "Students with three colours needed 21 seconds per question on average.",
+    "marks": [
+     {
+      "x": 0.5361,
+      "y": 0.319,
+      "w": 0.3507,
+      "h": 0.0175
+     },
+     {
+      "x": 0.5361,
+      "y": 0.3351,
+      "w": 0.1976,
+      "h": 0.0175
+     }
+    ]
+   }
+  },
+  {
+   "question": "What was the effect of color coding on the accuracy of the answers found?",
+   "options": [
+    "It had no effect on accuracy but improved the speed of reading.",
+    "It decreased accuracy because students relied too much on the colors.",
+    "It significantly increased accuracy compared to the plain text group.",
+    "It did not increase accuracy, as correct rates remained similar across all groups."
+   ],
+   "right": 3,
+   "why": "Note 4 indicates that while speed improved, accuracy rates did not differ significantly. Note 4",
+   "source": {
+    "page": 1,
+    "quote": "Colour made students faster, not more accurate.",
+    "marks": [
+     {
+      "x": 0.5961,
+      "y": 0.4693,
+      "w": 0.2907,
+      "h": 0.0175
+     },
+     {
+      "x": 0.5361,
+      "y": 0.4853,
+      "w": 0.0675,
+      "h": 0.0175
+     }
+    ]
+   }
+  },
+  {
+   "question": "What limitation does the study acknowledge regarding its results?",
+   "options": [
+    "The highlighting colors chosen were not standard for academic settings.",
+    "It did not include any participants who used plain text for comparison.",
+    "It used only one paper and participants from a single university.",
+    "The study duration was too short to measure any long-term memory effects."
+   ],
+   "right": 2,
+   "why": "Note 6 highlights that the use of a single paper and one university limits generalizability. Note 6",
+   "source": {
+    "page": 1,
+    "quote": "Our study used only one paper, so the results may not hold for longer or more technical texts.",
+    "marks": [
+     {
+      "x": 0.5361,
+      "y": 0.7464,
+      "w": 0.3507,
+      "h": 0.0175
+     },
+     {
+      "x": 0.5361,
+      "y": 0.7624,
+      "w": 0.3508,
+      "h": 0.0175
+     },
+     {
+      "x": 0.5361,
+      "y": 0.7784,
+      "w": 0.0396,
+      "h": 0.0175
+     }
+    ]
+   }
+  }
+ ],
+ "chat": [
+  {
+   "question": "Did the colours help students remember more?",
+   "answer": "No, the colours did not help students remember more. The study found no difference in memory test scores between the groups, indicating that while colour coding speeds up finding information, it does not improve long-term recall.",
+   "sources": [
+    {
+     "page": 1,
+     "quote": "The memory test showed no difference between the groups.",
+     "marks": [
+      {
+       "x": 0.5361,
+       "y": 0.5073,
+       "w": 0.3509,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.5233,
+       "w": 0.1541,
+       "h": 0.0175
+      }
+     ]
+    },
+    {
+     "page": 1,
+     "quote": "Average scores were 5.9, 6.1 and 6.0 out of ten.",
+     "marks": [
+      {
+       "x": 0.6969,
+       "y": 0.5233,
+       "w": 0.1901,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.5394,
+       "w": 0.196,
+       "h": 0.0175
+      }
+     ]
+    },
+    {
+     "page": 1,
+     "quote": "It did not improve memory after one week.",
+     "marks": [
+      {
+       "x": 0.8757,
+       "y": 0.8899,
+       "w": 0.0113,
+       "h": 0.0175
+      },
+      {
+       "x": 0.5361,
+       "y": 0.906,
+       "w": 0.351,
+       "h": 0.0175
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
