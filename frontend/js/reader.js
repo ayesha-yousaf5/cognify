@@ -22,7 +22,7 @@ class Reader {
     this.watcher.disconnect();
     this.box.replaceChildren(...layout.map((page, i) => {
       const sheet = make('div', { class: 'sheet', 'data-page': i + 1, style: `aspect-ratio:${page.width}/${page.height}` },
-        make('img', { src: `/api/papers/${paperId}/pages/${i + 1}.png`, loading: 'lazy', alt: `Page ${i + 1}`, draggable: 'false' }),
+        make('img', { src: address(`/api/papers/${paperId}/pages/${i + 1}.png`), loading: 'lazy', alt: `Page ${i + 1}`, draggable: 'false' }),
         make('div', { class: 'marks' }),
         make('div', { class: 'words' }));
       this.watcher.observe(sheet);

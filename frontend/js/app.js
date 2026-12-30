@@ -236,7 +236,7 @@ class App {
       history.replaceState(null, '', `#${id}`);
       document.title = `${paper.title} | Cognify`;
       $('paper-title').textContent = paper.title;
-      $('download-notes').href = `/api/papers/${id}/notes.md`;
+      $('download-notes').href = address(`/api/papers/${id}/notes.md`);
       document.body.dataset.screen = 'paper';
       this.reader.open(id, layout);
       this.markCurrent();

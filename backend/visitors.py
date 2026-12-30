@@ -104,6 +104,14 @@ def _cookie_of(headers: dict) -> str:
     return found.value if found and re.fullmatch(r"[0-9a-f]{32}", found.value) else ""
 
 
+def _path_of(scope) -> str:
+    """The path inside Cognify, also when it runs under a longer address."""
+    if scope["type"] != "http":
+        return ""
+    root, path = scope.get("root_path", ""), scope["path"]
+    return path[len(root):] if root and path.startswith(root) else path
+
+
 class Visitors:
     """Finds out which visitor a request belongs to, before anything else happens."""
 
@@ -111,21 +119,31 @@ class Visitors:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if not config.PUBLIC or scope["type"] != "http" or not scope["path"].startswith("/api/") or scope["path"] == "/api/health":
+        path = _path_of(scope)
+        if not config.PUBLIC or not path.startswith("/api/") or path == "/api/health":
             await self.app(scope, receive, send)
             return
 
         headers = dict(scope["headers"])
         visitor = _cookie_of(headers)
         new = not visitor
-        if new and scope["path"] != "/api/session":
+        if new and path != "/api/session":
             await self._refuse(401, "Reload the page to start.")(scope, receive, send)
             return
-        if scope["method"] in ("POST", "PUT"):
-            size = headers.get(b"content-length", b"")
-            if not size.isdigit() or int(size) > config.MAX_FILE_SIZE_BYTES + 100_000:
-                await self._refuse(413, f"The file is larger than {config.MAX_FILE_SIZE_MB} MB.")(scope, receive, send)
-                return
+        limit = config.MAX_FILE_SIZE_BYTES + 100_000
+        size = headers.get(b"content-length", b"0")
+        if not size.isdigit() or int(size) > limit:
+            await self._refuse(413, f"The file is larger than {config.MAX_FILE_SIZE_MB} MB.")(scope, receive, send)
+            return
+        received = 0
+
+        async def receive_within_limit():
+            """The size in the header can be missing or wrong, so count what really arrives."""
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            return {"type": "http.disconnect"} if received > limit else message
+
         if new:
             await asyncio.to_thread(clean_up)
             if os.path.isdir(_root()) and len(os.listdir(_root())) >= MAX_VISITORS:
@@ -145,7 +163,7 @@ class Visitors:
 
         try:
             await _open_space()
-            await self.app(scope, receive, send_with_cookie)
+            await self.app(scope, receive_within_limit, send_with_cookie)
         finally:
             _visitor.reset(tokens[0])
             _groq_key.reset(tokens[1])

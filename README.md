@@ -61,12 +61,17 @@ Open http://localhost:8000.
 
 ## Put it online
 
-Set `PUBLIC=1` to run Cognify as a public website. `render.yaml` does this for the free plan of [Render](https://render.com). In public mode:
+[Streamlit Community Cloud](https://share.streamlit.io) can host Cognify for free. Create an app from your copy of this repository and choose:
+
+- Main file: `cloud/streamlit_app.py`
+- Python: 3.12
+
+On any other server, set `PUBLIC=1` and run `python run.py`. In public mode:
 
 - Every browser gets its own database and folder, so visitors cannot see each other's papers.
 - Visitors read papers with their own Groq key. It stays in their browser tab and in the server's memory, and is never saved.
 - A sample paper is ready to try without a key.
-- If you set `GROQ_API_KEY`, visitors without a key can ask a few free questions (5 each and 60 a day in total by default).
+- If you add your `GROQ_API_KEY` to the secrets, visitors without a key can ask a few free questions (5 each and 60 a day in total by default).
 - Papers are deleted after 3 hours without use, and when the server restarts.
 
 ## How it works
@@ -130,6 +135,7 @@ backend/
   database/db.py          SQLite
 frontend/
   index.html, css/, js/   the reading desk
+cloud/                    starts the public website on Streamlit
 docs/                     screenshots
 tests/                    tests with a pretend Groq
 ```

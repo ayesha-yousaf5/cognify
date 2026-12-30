@@ -118,6 +118,36 @@ def test_bad_or_missing_cookies_get_nothing():
     assert "set-cookie" not in TestClient(app).get("/api/health").headers and TestClient(app).get("/openapi.json").status_code == 404
 
 
+def test_it_works_under_a_longer_address():
+    """On Streamlit, Cognify runs under /cognify/."""
+    from starlette.applications import Starlette
+    from starlette.routing import Mount
+    site = Starlette(routes=[Mount("/cognify", app=app)])
+    c = TestClient(site)
+    assert c.get("/cognify/api/papers/").status_code == 401 and "Cognify" in c.get("/cognify/").text
+    assert c.get("/cognify/api/session").json()["public"] is True
+    papers = c.get("/cognify/api/papers/").json()
+    assert len(papers) == 1 and c.get(f"/cognify/api/papers/{papers[0]['id']}/pages/1.png").status_code == 200
+    page = c.get("/cognify/").text
+    assert 'src="/' not in page and 'href="/' not in page, "links must not start at the top of the address"
+
+
+def test_a_file_without_a_size_is_stopped_at_the_limit():
+    with TestClient(app):
+        a = visitor()
+
+        def endless():
+            for _ in range(config.MAX_FILE_SIZE_BYTES // 100_000 + 20):
+                yield b"0" * 100_000
+
+        with a:
+            try:
+                r = a.post("/api/papers/upload", content=endless(), headers={"content-type": "multipart/form-data; boundary=x"})
+                assert r.status_code >= 400
+            except Exception as error:
+                assert "Disconnect" in type(error).__name__, error
+
+
 def test_each_key_is_used_only_for_its_owner():
     with TestClient(app):
         a, b = visitor(), visitor()

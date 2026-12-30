@@ -1,4 +1,6 @@
 import os
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,7 +15,18 @@ from backend.routes.study import router as study_router
 from backend.services.groq_client import GroqError, free_requests_left
 from backend.visitors import Visitors
 
+@asynccontextmanager
+async def lifespan(app):
+    """Runs once at the start."""
+    if not config.PUBLIC:           # on the public website, every visitor has a database
+        await init_db()
+        print("Database initialized.")
+    print("Cognify AI Research Paper Explorer is ready.")
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Cognify",
     description="AI Research Paper Explorer",
     openapi_url=None if config.PUBLIC else "/openapi.json",
@@ -25,14 +38,6 @@ app.add_middleware(Visitors)
 async def groq_error(request, error: GroqError):
     """Show the user why the AI could not answer."""
     return JSONResponse(status_code=502, content={"detail": str(error)})
-
-@app.on_event("startup")
-async def startup_event():
-    """Run startup tasks."""
-    if not config.PUBLIC:           # on the public website, every visitor has a database
-        await init_db()
-        print("Database initialized.")
-    print("Cognify AI Research Paper Explorer is ready.")
 
 # Include Routers
 app.include_router(papers_router)

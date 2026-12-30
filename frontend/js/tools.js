@@ -45,13 +45,16 @@ const groqKey = {
 };
 let publicSite = false;
 
+/** Cognify may run under a longer address, so "/api/x" is looked up next to the page. */
+const address = (path) => new URL(path.replace(/^\//, ''), document.baseURI.replace(/[?#].*$/, '')).href;
+
 async function api(path, options = {}) {
   const { json, ...rest } = options;
   if (json) Object.assign(rest, { method: rest.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) });
   if (publicSite && groqKey.get()) rest.headers = { ...rest.headers, 'X-Groq-Key': groqKey.get() };
   let response;
   try {
-    response = await fetch(path, rest);
+    response = await fetch(address(path), rest);
   } catch {
     throw new Error(publicSite ? 'The website did not answer. Check your internet, or try again in a minute.' : 'Cognify is not running. Start it again with "python run.py".');
   }
