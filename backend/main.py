@@ -54,7 +54,9 @@ async def health_check():
 
 @app.get("/api/session")
 async def session():
-    """What the page needs to know. On the public website, this also starts a visitor's private space."""
+    """What the page needs to know. In an envelope, this also starts a visitor's private space."""
+    if config.PUBLIC and not visitor_id():
+        return {"public": True}
     return {
         "public": config.PUBLIC, "max_mb": config.MAX_FILE_SIZE_MB,
         "free_left": free_requests_left() if config.PUBLIC else None,

@@ -52,8 +52,9 @@ class App {
 
   async start() {
     try {
-      const session = await api('/api/session');       // on the public website this opens the visitor's private space
+      let session = await api('/api/session');
       publicSite = session.public;
+      if (publicSite) session = await api('/api/session');       // now in an envelope: opens this visitor's private space
       if (session.visitor) visitor.set(session.visitor);
       this.maxMb = session.max_mb;
       $('max-mb').textContent = session.max_mb;

@@ -1,7 +1,8 @@
 """Public mode: every browser gets its own private space.
 
-The browser keeps a long random code and sends it with every request in the X-Visitor header.
-A cookie would be simpler, but some hosts (Streamlit) remove cookies they do not know.
+The browser keeps a long random code. Hosts like Streamlit remove cookies and headers they do not know,
+so the page puts every request in an envelope and posts it to /api/private:
+one line of JSON {"visitor", "key", "method", "path", "type"}, a line break, and then the content.
 
 On your own computer (PUBLIC is off) none of this is used, and all papers are in data/.
 """
@@ -106,37 +107,49 @@ def _path_of(scope) -> str:
 
 
 class Visitors:
-    """Finds out which visitor a request belongs to, before anything else happens."""
+    """Opens the envelope and finds out which visitor a request belongs to, before anything else happens."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
         path = _path_of(scope)
-        if not config.PUBLIC or not path.startswith("/api/") or path == "/api/health":
+        if not config.PUBLIC or not path.startswith("/api/") or path in ("/api/health", "/api/session"):
             await self.app(scope, receive, send)
             return
-
-        headers = dict(scope["headers"])
-        visitor = headers.get(b"x-visitor", b"").decode("latin-1")
-        new = not re.fullmatch(r"[0-9a-f]{32}", visitor)
-        if new and path != "/api/session":
+        if path != "/api/private" or scope["method"] != "POST":
             await self._refuse("Reload the page to start.")(scope, receive, send)
             return
+
         limit = config.MAX_FILE_SIZE_BYTES + 100_000
-        size = headers.get(b"content-length", b"0")
-        if not size.isdigit() or int(size) > limit:
-            await self._refuse(f"The file is larger than {config.MAX_FILE_SIZE_MB} MB.")(scope, receive, send)
-            return
-        received = 0
-
-        async def receive_within_limit():
-            """The size in the header can be missing or wrong, so count what really arrives."""
-            nonlocal received
+        data = bytearray()
+        more = True
+        while more:
             message = await receive()
-            received += len(message.get("body", b""))
-            return {"type": "http.disconnect"} if received > limit else message
+            if message["type"] == "http.disconnect":
+                return
+            data += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(data) > limit:
+                await self._refuse(f"The file is larger than {config.MAX_FILE_SIZE_MB} MB.")(scope, receive, send)
+                return
 
+        try:
+            line, _, content = bytes(data).partition(b"\n")
+            envelope = json.loads(line)
+            method, inner, kind = envelope["method"], envelope["path"], envelope.get("type") or "application/json"
+            visitor, key = str(envelope.get("visitor") or ""), str(envelope.get("key") or "").strip()
+            valid = method in ("GET", "POST", "PUT", "DELETE") and re.fullmatch(r"/api/[\w./-]+", inner) and inner != "/api/private"
+        except (ValueError, KeyError, TypeError, AttributeError):
+            valid = False
+        if not valid:
+            await self._refuse("The request was not complete.")(scope, receive, send)
+            return
+
+        new = not re.fullmatch(r"[0-9a-f]{32}", visitor)
+        if new and inner != "/api/session":
+            await self._refuse("Reload the page to start.")(scope, receive, send)
+            return
         if new:
             visitor = secrets.token_hex(16)
         if not os.path.exists(os.path.join(_root(), visitor, "ready")):
@@ -145,12 +158,25 @@ class Visitors:
                 await self._refuse("Too many people are using Cognify now. Try again in a few minutes.")(scope, receive, send)
                 return
 
-        key = headers.get(b"x-groq-key", b"").decode("latin-1").strip()
-        tokens = (_visitor.set(visitor), _groq_key.set(key if re.fullmatch(r"[A-Za-z0-9_\-]{20,200}", key) else ""))
+        full = scope.get("root_path", "") + inner
+        kept = [(k, v) for k, v in scope["headers"] if k not in (b"content-type", b"content-length", b"transfer-encoding")]
+        request = {
+            **scope, "method": method, "path": full, "raw_path": full.encode(), "query_string": b"",
+            "headers": [*kept, (b"content-type", kind.encode("latin-1", "ignore")), (b"content-length", str(len(content)).encode())],
+        }
+        sent = False
 
+        async def receive_content():
+            nonlocal sent
+            if sent:
+                return await receive()
+            sent = True
+            return {"type": "http.request", "body": content, "more_body": False}
+
+        tokens = (_visitor.set(visitor), _groq_key.set(key if re.fullmatch(r"[A-Za-z0-9_\-]{20,200}", key) else ""))
         try:
             await _open_space()
-            await self.app(scope, receive_within_limit, send)
+            await self.app(request, receive_content, send)
         finally:
             _visitor.reset(tokens[0])
             _groq_key.reset(tokens[1])

@@ -54,17 +54,23 @@ const visitor = {
 /** Cognify may run under a longer address, so "/api/x" is looked up next to the page. */
 const address = (path) => new URL(path.replace(/^\//, ''), document.baseURI.replace(/[?#].*$/, '')).href;
 
-function privateHeaders() {
-  const headers = {};
-  if (visitor.get()) headers['X-Visitor'] = visitor.get();
-  if (publicSite && groqKey.get()) headers['X-Groq-Key'] = groqKey.get();
-  return headers;
+/** Send a request. On the public website it goes in an envelope with the visitor's code and key. */
+async function send(path, options = {}) {
+  if (!publicSite) return fetch(address(path), options);
+  const content = new Response(options.body ?? '');
+  const type = options.headers?.['Content-Type'] || content.headers.get('Content-Type');
+  const envelope = JSON.stringify({ visitor: visitor.get(), key: groqKey.get(), method: options.method || 'GET', path, type });
+  return fetch(address('/api/private'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: new Blob([envelope, '\n', await content.blob()]),
+  });
 }
 
-/** The address of a picture or file. On the public website it is fetched with the visitor's code. */
+/** The address of a picture or file. On the public website it is private, so it is fetched first. */
 async function fileAddress(path) {
   if (!publicSite) return address(path);
-  const response = await fetch(address(path), { headers: privateHeaders() });
+  const response = await send(path);
   if (!response.ok) throw new Error('The file could not be loaded.');
   return URL.createObjectURL(await response.blob());
 }
@@ -72,10 +78,9 @@ async function fileAddress(path) {
 async function api(path, options = {}) {
   const { json, ...rest } = options;
   if (json) Object.assign(rest, { method: rest.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) });
-  rest.headers = { ...rest.headers, ...privateHeaders() };
   let response;
   try {
-    response = await fetch(address(path), rest);
+    response = await send(path, rest);
   } catch {
     throw new Error(publicSite ? 'The website did not answer. Check your internet, or try again in a minute.' : 'Cognify is not running. Start it again with "python run.py".');
   }
