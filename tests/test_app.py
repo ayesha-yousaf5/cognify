@@ -167,7 +167,7 @@ def test_errors_are_shown_and_finished_parts_are_kept():
                 progress = read(c, paper)
                 assert progress["state"] == "failed" and words in progress["error"], progress
                 assert groq_client.client.calls == calls, (status, groq_client.client.calls)
-            assert c.post(f"/api/chat/{paper}", json={"message": "hi"}).status_code == 502
+            assert c.post(f"/api/chat/{paper}", json={"message": "hi"}).status_code == 400
             assert c.get(f"/api/chat/{paper}/history").json() == []
             assert c.get(f"/api/papers/{paper}").json()["analysis"] is None
 

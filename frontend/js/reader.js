@@ -17,12 +17,14 @@ class Reader {
   }
 
   open(paperId, layout) {
+    this.paperId = paperId;
     this.layout = layout;
     this.lit = null;
     this.watcher.disconnect();
+    for (const img of this.box.querySelectorAll('img[src^="blob:"]')) URL.revokeObjectURL(img.src);
     this.box.replaceChildren(...layout.map((page, i) => {
       const sheet = make('div', { class: 'sheet', 'data-page': i + 1, style: `aspect-ratio:${page.width}/${page.height}` },
-        make('img', { src: address(`/api/papers/${paperId}/pages/${i + 1}.png`), loading: 'lazy', alt: `Page ${i + 1}`, draggable: 'false' }),
+        make('img', { src: publicSite ? null : address(this.picture(i + 1)), loading: 'lazy', alt: `Page ${i + 1}`, draggable: 'false' }),
         make('div', { class: 'marks' }),
         make('div', { class: 'words' }));
       this.watcher.observe(sheet);
@@ -31,6 +33,17 @@ class Reader {
     this.desk.scrollTo(0, 0);
     this.fit();
     this.showPageNumber();
+  }
+
+  picture(number) { return `/api/papers/${this.paperId}/pages/${number}.png`; }
+
+  /** On the public website, pictures are private and need the visitor's code. */
+  async loadPicture(sheet) {
+    try {
+      sheet.querySelector('img').src = await fileAddress(this.picture(sheet.dataset.page));
+    } catch {
+      this.watcher.observe(sheet);        // try again when the page is seen again
+    }
   }
 
   sheet(number) { return this.box.children[number - 1]; }
@@ -59,6 +72,8 @@ class Reader {
   /** Invisible text over the picture, so words can be selected. */
   addWords(sheet) {
     this.watcher.unobserve(sheet);
+    if (publicSite && !sheet.querySelector('img').src) this.loadPicture(sheet);
+    if (sheet.querySelector('.words').childElementCount) return;
     const page = this.layout[sheet.dataset.page - 1];
     const words = sheet.querySelector('.words');
     const spans = page.lines.map((line) => make('span', {

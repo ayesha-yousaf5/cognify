@@ -13,7 +13,7 @@ from backend.routes.chat import router as chat_router
 from backend.routes.compare import router as compare_router
 from backend.routes.study import router as study_router
 from backend.services.groq_client import GroqError, free_requests_left
-from backend.visitors import Visitors
+from backend.visitors import Visitors, visitor_id
 
 @asynccontextmanager
 async def lifespan(app):
@@ -37,7 +37,7 @@ app.add_middleware(Visitors)
 @app.exception_handler(GroqError)
 async def groq_error(request, error: GroqError):
     """Show the user why the AI could not answer."""
-    return JSONResponse(status_code=502, content={"detail": str(error)})
+    return JSONResponse(status_code=400, content={"detail": str(error)})      # some hosts hide the text of 502
 
 # Include Routers
 app.include_router(papers_router)
@@ -58,6 +58,7 @@ async def session():
     return {
         "public": config.PUBLIC, "max_mb": config.MAX_FILE_SIZE_MB,
         "free_left": free_requests_left() if config.PUBLIC else None,
+        "visitor": visitor_id() or None,
     }
 
 # Mount Static Files

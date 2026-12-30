@@ -45,13 +45,34 @@ const groqKey = {
 };
 let publicSite = false;
 
+/** The secret code of this browser's private space on the public website. */
+const visitor = {
+  get() { try { return localStorage.getItem('cognify-visitor') || ''; } catch { return this.value || ''; } },
+  set(code) { this.value = code; try { localStorage.setItem('cognify-visitor', code); } catch { /* kept in memory */ } },
+};
+
 /** Cognify may run under a longer address, so "/api/x" is looked up next to the page. */
 const address = (path) => new URL(path.replace(/^\//, ''), document.baseURI.replace(/[?#].*$/, '')).href;
+
+function privateHeaders() {
+  const headers = {};
+  if (visitor.get()) headers['X-Visitor'] = visitor.get();
+  if (publicSite && groqKey.get()) headers['X-Groq-Key'] = groqKey.get();
+  return headers;
+}
+
+/** The address of a picture or file. On the public website it is fetched with the visitor's code. */
+async function fileAddress(path) {
+  if (!publicSite) return address(path);
+  const response = await fetch(address(path), { headers: privateHeaders() });
+  if (!response.ok) throw new Error('The file could not be loaded.');
+  return URL.createObjectURL(await response.blob());
+}
 
 async function api(path, options = {}) {
   const { json, ...rest } = options;
   if (json) Object.assign(rest, { method: rest.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) });
-  if (publicSite && groqKey.get()) rest.headers = { ...rest.headers, 'X-Groq-Key': groqKey.get() };
+  rest.headers = { ...rest.headers, ...privateHeaders() };
   let response;
   try {
     response = await fetch(address(path), rest);

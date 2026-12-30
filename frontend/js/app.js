@@ -54,6 +54,7 @@ class App {
     try {
       const session = await api('/api/session');       // on the public website this opens the visitor's private space
       publicSite = session.public;
+      if (session.visitor) visitor.set(session.visitor);
       this.maxMb = session.max_mb;
       $('max-mb').textContent = session.max_mb;
       document.body.classList.toggle('public', publicSite);
@@ -89,6 +90,18 @@ class App {
       const sample = this.papers?.[this.papers.length - 1];
       if (sample) this.open(sample.id);
       else say('You deleted the sample paper.', true);
+    });
+    $('download-notes').addEventListener('click', async (e) => {
+      if (e.currentTarget.href.startsWith('blob:')) return;
+      e.preventDefault();
+      const name = `${this.paper.title.replace(/[^\w\- ]/g, '').slice(0, 60)} notes.md`;
+      try {
+        const link = make('a', { href: await fileAddress(`/api/papers/${this.paper.id}/notes.md`), download: name });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      } catch (error) {
+        say(error.message, true);
+      }
     });
     show();
   }

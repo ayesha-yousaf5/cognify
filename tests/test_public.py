@@ -60,7 +60,9 @@ groq.groq_client.__init__()
 
 def visitor() -> TestClient:
     c = TestClient(app)
-    assert c.get("/api/session").json()["public"] is True
+    session = c.get("/api/session").json()
+    assert session["public"] is True
+    c.headers["X-Visitor"] = session["visitor"]
     return c
 
 
@@ -80,7 +82,7 @@ def finish(c, paper: int) -> dict:
 def test_visitors_cannot_see_each_other():
     with TestClient(app):           # keeps background reading alive
         a, b = visitor(), visitor()
-        assert a.cookies[visitors.COOKIE] != b.cookies[visitors.COOKIE]
+        assert a.headers["X-Visitor"] != b.headers["X-Visitor"]
         with a, b:
             paper = add(a, KEY_A)
             a.post(f"/api/analysis/{paper}/analyze", headers={"X-Groq-Key": KEY_A})
@@ -106,16 +108,25 @@ def test_visitors_cannot_see_each_other():
             assert not b.get(f"/api/papers/{mine}").json()["analysis"]
 
 
-def test_bad_or_missing_cookies_get_nothing():
+def test_a_bad_or_missing_code_gets_nothing():
     c = TestClient(app)
-    assert c.get("/api/papers/").status_code == 401 and c.post("/api/papers/paste", json={"text": TEXT}).status_code == 401
+    assert c.get("/api/papers/").status_code == 400 and c.post("/api/papers/paste", json={"text": TEXT}).status_code == 400
     for bad in ("../../data", "..", "A" * 32, "0" * 31, "x"):
-        c = TestClient(app, cookies={visitors.COOKIE: bad})
-        assert c.get("/api/papers/").status_code == 401, bad
+        assert c.get("/api/papers/", headers={"X-Visitor": bad}).status_code == 400, bad
+        assert c.get("/api/session", headers={"X-Visitor": bad}).json()["visitor"] != bad
     assert not (TMP / "cognify.db").exists(), "the shared database must never be used"
-    r = TestClient(app).get("/api/session", headers={"x-forwarded-proto": "https"})
-    assert all(word in r.headers["set-cookie"] for word in ("HttpOnly", "SameSite=Lax", "Secure"))
-    assert "set-cookie" not in TestClient(app).get("/api/health").headers and TestClient(app).get("/openapi.json").status_code == 404
+    a = visitor()
+    assert a.get("/api/session").json()["visitor"] == a.headers["X-Visitor"], "a known visitor keeps the space"
+    assert c.get("/openapi.json").status_code == 404
+
+
+def test_made_up_codes_cannot_fill_the_disk():
+    old, visitors.MAX_VISITORS = visitors.MAX_VISITORS, len(os.listdir(TMP / "visitors")) + 2
+    try:
+        codes = [TestClient(app).get("/api/papers/", headers={"X-Visitor": f"{i:032x}"}).status_code for i in range(5)]
+        assert codes == [200, 200, 400, 400, 400], codes
+    finally:
+        visitors.MAX_VISITORS = old
 
 
 def test_it_works_under_a_longer_address():
@@ -124,8 +135,8 @@ def test_it_works_under_a_longer_address():
     from starlette.routing import Mount
     site = Starlette(routes=[Mount("/cognify", app=app)])
     c = TestClient(site)
-    assert c.get("/cognify/api/papers/").status_code == 401 and "Cognify" in c.get("/cognify/").text
-    assert c.get("/cognify/api/session").json()["public"] is True
+    assert c.get("/cognify/api/papers/").status_code == 400 and "Cognify" in c.get("/cognify/").text
+    c.headers["X-Visitor"] = c.get("/cognify/api/session").json()["visitor"]
     papers = c.get("/cognify/api/papers/").json()
     assert len(papers) == 1 and c.get(f"/cognify/api/papers/{papers[0]['id']}/pages/1.png").status_code == 200
     page = c.get("/cognify/").text
@@ -173,10 +184,10 @@ def test_free_questions_are_limited_and_reading_needs_a_key():
             sample = a.get("/api/papers/").json()[0]
             assert sample["has_analysis"] and a.get(f"/api/papers/{sample['id']}/pages/1.png").status_code == 200
             ask = lambda c: c.post(f"/api/chat/{sample['id']}", json={"message": "What was found?"})  # noqa: E731
-            assert [ask(a).status_code for _ in range(3)] == [200, 200, 502] and "key" in ask(a).json()["detail"]
+            assert [ask(a).status_code for _ in range(3)] == [200, 200, 400] and "key" in ask(a).json()["detail"]
             assert a.get("/api/session").json()["free_left"] == 0 and b.get("/api/session").json()["free_left"] == 2
             assert [ask(b).status_code for _ in range(2)] == [200, 200]
-            assert [ask(d).status_code for _ in range(2)] == [200, 502], "the limit for the whole website"
+            assert [ask(d).status_code for _ in range(2)] == [200, 400], "the limit for the whole website"
             assert used == [config.GROQ_API_KEY] * 5
             paper = add(d)
             d.post(f"/api/analysis/{paper}/analyze")
@@ -208,8 +219,8 @@ def test_limits_and_clean_up():
             codes = [a.post("/api/papers/paste", json={"text": TEXT}).status_code for _ in range(config.MAX_PAPERS)]
             assert codes == [201] * (config.MAX_PAPERS - 1) + [400]
             big = b"%PDF" + b"0" * (config.MAX_FILE_SIZE_BYTES + 200_000)
-            assert a.post("/api/papers/upload", files={"file": ("big.pdf", big)}).status_code == 413
-            space = TMP / "visitors" / a.cookies[visitors.COOKIE]
+            assert a.post("/api/papers/upload", files={"file": ("big.pdf", big)}).status_code == 400
+            space = TMP / "visitors" / a.headers["X-Visitor"]
             assert space.exists()
             os.utime(space, (1, 1))
             visitor()

@@ -1,5 +1,8 @@
 """Public mode: every browser gets its own private space.
 
+The browser keeps a long random code and sends it with every request in the X-Visitor header.
+A cookie would be simpler, but some hosts (Streamlit) remove cookies they do not know.
+
 On your own computer (PUBLIC is off) none of this is used, and all papers are in data/.
 """
 
@@ -11,13 +14,11 @@ import secrets
 import shutil
 import time
 from contextvars import ContextVar
-from http.cookies import CookieError, SimpleCookie
 
 from fastapi.responses import JSONResponse
 
 from backend import config
 
-COOKIE = "cognify_visitor"
 KEEP_SECONDS = 3 * 3600         # a space is deleted after this time without use
 MAX_VISITORS = 150
 SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample")
@@ -96,14 +97,6 @@ async def _add_sample(db):
     shutil.copyfile(os.path.join(SAMPLE, "sample.pdf"), os.path.join(uploads_path(), f"{paper_id}.pdf"))
 
 
-def _cookie_of(headers: dict) -> str:
-    try:
-        found = SimpleCookie(headers.get(b"cookie", b"").decode("latin-1")).get(COOKIE)
-    except CookieError:
-        return ""
-    return found.value if found and re.fullmatch(r"[0-9a-f]{32}", found.value) else ""
-
-
 def _path_of(scope) -> str:
     """The path inside Cognify, also when it runs under a longer address."""
     if scope["type"] != "http":
@@ -125,15 +118,15 @@ class Visitors:
             return
 
         headers = dict(scope["headers"])
-        visitor = _cookie_of(headers)
-        new = not visitor
+        visitor = headers.get(b"x-visitor", b"").decode("latin-1")
+        new = not re.fullmatch(r"[0-9a-f]{32}", visitor)
         if new and path != "/api/session":
-            await self._refuse(401, "Reload the page to start.")(scope, receive, send)
+            await self._refuse("Reload the page to start.")(scope, receive, send)
             return
         limit = config.MAX_FILE_SIZE_BYTES + 100_000
         size = headers.get(b"content-length", b"0")
         if not size.isdigit() or int(size) > limit:
-            await self._refuse(413, f"The file is larger than {config.MAX_FILE_SIZE_MB} MB.")(scope, receive, send)
+            await self._refuse(f"The file is larger than {config.MAX_FILE_SIZE_MB} MB.")(scope, receive, send)
             return
         received = 0
 
@@ -145,29 +138,23 @@ class Visitors:
             return {"type": "http.disconnect"} if received > limit else message
 
         if new:
+            visitor = secrets.token_hex(16)
+        if not os.path.exists(os.path.join(_root(), visitor, "ready")):
             await asyncio.to_thread(clean_up)
             if os.path.isdir(_root()) and len(os.listdir(_root())) >= MAX_VISITORS:
-                await self._refuse(503, "Too many people are using Cognify now. Try again in a few minutes.")(scope, receive, send)
+                await self._refuse("Too many people are using Cognify now. Try again in a few minutes.")(scope, receive, send)
                 return
-            visitor = secrets.token_hex(16)
 
         key = headers.get(b"x-groq-key", b"").decode("latin-1").strip()
         tokens = (_visitor.set(visitor), _groq_key.set(key if re.fullmatch(r"[A-Za-z0-9_\-]{20,200}", key) else ""))
 
-        async def send_with_cookie(message):
-            if new and message["type"] == "http.response.start":
-                secure = "; Secure" if headers.get(b"x-forwarded-proto", b"").startswith(b"https") else ""
-                cookie = f"{COOKIE}={visitor}; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax{secure}"
-                message = {**message, "headers": [*message["headers"], (b"set-cookie", cookie.encode())]}
-            await send(message)
-
         try:
             await _open_space()
-            await self.app(scope, receive_within_limit, send_with_cookie)
+            await self.app(scope, receive_within_limit, send)
         finally:
             _visitor.reset(tokens[0])
             _groq_key.reset(tokens[1])
 
     @staticmethod
-    def _refuse(status: int, text: str):
-        return JSONResponse(status_code=status, content={"detail": text})
+    def _refuse(text: str):
+        return JSONResponse(status_code=400, content={"detail": text})      # some hosts hide the text of other codes
